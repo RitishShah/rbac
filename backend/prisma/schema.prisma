@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model permission {
+  id             Int              @id @default(autoincrement())
+  action         String
+  resource       String
+  path           String?
+  
+  rolepermission rolepermission[]
+
+  @@unique([resource, action], name: "resource_action")
+}
+
+model role {
+  id             Int              @id @default(autoincrement())
+  name           String           @unique
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  rolepermission rolepermission[]
+  userrole       userrole[]
+}
+
+model rolepermission {
+  roleId       Int
+  permissionId Int
+
+  permission   permission @relation(fields: [permissionId], references: [id])
+  role         role       @relation(fields: [roleId], references: [id])
+
+  @@id([roleId, permissionId])
+}
+
+model user {
+  id        Int        @id @default(autoincrement())
+  name      String
+  email     String     @unique
+  password  String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  userrole  userrole[]
+}
+
+model userrole {
+  userId Int
+  roleId Int
+
+  role   role @relation(fields: [roleId], references: [id])
+  user   user @relation(fields: [userId], references: [id])
+
+  @@id([userId, roleId])
+}
